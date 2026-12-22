@@ -8,6 +8,7 @@ const applicationRoutes = require('./routes/applicationRoutes');
 const bookmarkRoutes = require('./routes/bookmarkRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const errorHandler = require('./middlewares/errorHandler');
+const documentRoutes = require('./routes/documentRoutes');
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.use('/jobs', jobRoutes);
 app.use('/applications', applicationRoutes);
 app.use('/bookmarks', bookmarkRoutes);
 app.use('/profile', profileRoutes);
+app.use('/documents', documentRoutes);
 
 app.use((req, res) => {
     res.status(404).json({
