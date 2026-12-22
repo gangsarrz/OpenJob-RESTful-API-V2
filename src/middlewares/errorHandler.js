@@ -1,3 +1,4 @@
+const multer = require('multer');
 const ClientError = require('../exceptions/ClientError');
 
 // eslint-disable-next-line no-unused-vars
@@ -6,6 +7,16 @@ const errorHandler = (err, req, res, next) => {
         return res.status(err.statusCode).json({
             status: 'failed',
             message: err.message,
+        });
+    }
+
+    if (err instanceof multer.MulterError) {
+        const statusCode = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+        return res.status(statusCode).json({
+            status: 'failed',
+            message: err.code === 'LIMIT_FILE_SIZE'
+                ? 'Ukuran berkas melebihi batas maksimal yang diizinkan'
+                : err.message,
         });
     }
 
@@ -27,6 +38,13 @@ const errorHandler = (err, req, res, next) => {
         return res.status(400).json({
             status: 'failed',
             message: 'Referensi data terkait tidak ditemukan',
+        });
+    }
+
+    if (err.statusCode) {
+        return res.status(err.statusCode).json({
+            status: 'failed',
+            message: err.message,
         });
     }
 
