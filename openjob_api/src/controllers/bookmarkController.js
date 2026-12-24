@@ -1,5 +1,6 @@
 const bookmarkService = require('../services/bookmarkService');
 const jobService = require('../services/jobService');
+const cacheService = require('../services/cacheService');
 
 const create = async (req, res, next) => {
   try {
@@ -8,6 +9,8 @@ const create = async (req, res, next) => {
 
     await jobService.getJobById(jobId);
     const id = await bookmarkService.addBookmark({ userId, jobId });
+
+    await cacheService.delete(`bookmarks:${userId}`);
 
     return res.status(201).json({
       status: 'success',
@@ -20,7 +23,22 @@ const create = async (req, res, next) => {
 
 const getAll = async (req, res, next) => {
   try {
-    const bookmarks = await bookmarkService.getBookmarksByUserId(req.user.id);
+    const { id: userId } = req.user;
+    const cacheKey = `bookmarks:${userId}`;
+
+    const cachedBookmarks = await cacheService.get(cacheKey);
+    if (cachedBookmarks !== null) {
+      res.set('X-Data-Source', 'cache');
+      return res.status(200).json({
+        status: 'success',
+        data: { bookmarks: cachedBookmarks },
+      });
+    }
+
+    const bookmarks = await bookmarkService.getBookmarksByUserId(userId);
+    await cacheService.set(cacheKey, bookmarks);
+
+    res.set('X-Data-Source', 'database');
     return res.status(200).json({
       status: 'success',
       data: { bookmarks },
@@ -50,10 +68,14 @@ const getById = async (req, res, next) => {
 
 const remove = async (req, res, next) => {
   try {
+    const { id: userId } = req.user;
+
     await bookmarkService.deleteBookmark({
-      userId: req.user.id,
+      userId,
       jobId: req.params.jobId,
     });
+
+    await cacheService.delete(`bookmarks:${userId}`);
 
     return res.status(200).json({
       status: 'success',

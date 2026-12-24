@@ -8,11 +8,11 @@ const addApplication = async ({ user_id, job_id, status = 'pending' }) => {
     const result = await pool.query(
         `INSERT INTO applications (id, user_id, job_id, status)
      VALUES ($1, $2, $3, $4)
-     RETURNING id`,
+     RETURNING id, user_id, job_id, status`,
         [id, user_id, job_id, status],
     );
 
-    return result.rows[0].id;
+    return result.rows[0];
 };
 
 const getApplications = async () => {
@@ -74,24 +74,31 @@ const getApplicationsByJobId = async (jobId) => {
 
 const editApplicationStatus = async (id, { status }) => {
     const result = await pool.query(
-        'UPDATE applications SET status = $1 WHERE id = $2 RETURNING id',
+        `UPDATE applications
+     SET status = $1
+     WHERE id = $2
+     RETURNING id, user_id, job_id`,
         [status, id],
     );
 
     if (!result.rowCount) {
         throw new NotFoundError('Gagal memperbarui status application. Id tidak ditemukan');
     }
+
+    return result.rows[0];
 };
 
 const deleteApplicationById = async (id) => {
     const result = await pool.query(
-        'DELETE FROM applications WHERE id = $1 RETURNING id',
+        'DELETE FROM applications WHERE id = $1 RETURNING id, user_id, job_id',
         [id],
     );
 
     if (!result.rowCount) {
         throw new NotFoundError('Application gagal dihapus. Id tidak ditemukan');
     }
+
+    return result.rows[0];
 };
 
 module.exports = {

@@ -1,8 +1,11 @@
 const companyService = require('../services/companyService');
+const cacheService = require('../services/cacheService');
 
 const create = async (req, res, next) => {
   try {
     const id = await companyService.addCompany(req.body);
+    await cacheService.delete(`company:${id}`);
+
     return res.status(201).json({
       status: 'success',
       data: { id },
@@ -26,7 +29,22 @@ const getAll = async (req, res, next) => {
 
 const getById = async (req, res, next) => {
   try {
-    const company = await companyService.getCompanyById(req.params.id);
+    const { id } = req.params;
+    const cacheKey = `company:${id}`;
+
+    const cachedCompany = await cacheService.get(cacheKey);
+    if (cachedCompany) {
+      res.set('X-Data-Source', 'cache');
+      return res.status(200).json({
+        status: 'success',
+        data: cachedCompany,
+      });
+    }
+
+    const company = await companyService.getCompanyById(id);
+    await cacheService.set(cacheKey, company);
+
+    res.set('X-Data-Source', 'database');
     return res.status(200).json({
       status: 'success',
       data: company,
@@ -38,7 +56,10 @@ const getById = async (req, res, next) => {
 
 const update = async (req, res, next) => {
   try {
-    await companyService.editCompanyById(req.params.id, req.body);
+    const { id } = req.params;
+    await companyService.editCompanyById(id, req.body);
+    await cacheService.delete(`company:${id}`);
+
     return res.status(200).json({
       status: 'success',
       message: 'Company berhasil diperbarui',
@@ -50,7 +71,10 @@ const update = async (req, res, next) => {
 
 const remove = async (req, res, next) => {
   try {
-    await companyService.deleteCompanyById(req.params.id);
+    const { id } = req.params;
+    await companyService.deleteCompanyById(id);
+    await cacheService.delete(`company:${id}`);
+
     return res.status(200).json({
       status: 'success',
       message: 'Company berhasil dihapus',

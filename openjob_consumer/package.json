@@ -1,0 +1,18 @@
+{
+    "name": "openjob-consumer",
+    "version": "1.0.0",
+    "description": "",
+    "main": "src/consumer.js",
+    "scripts": {
+        "start": "node src/consumer.js"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "commonjs",
+    "dependencies": {
+        "amqplib": "^2.4.4",
+        "dotenv": "^18.0.10",
+        "nodemailer": "^10.6.10"
+    }
+}
