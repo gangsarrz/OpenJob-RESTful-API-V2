@@ -1,5 +1,10 @@
 const applicationService = require('../services/applicationService');
 const cacheService = require('../services/cacheService');
+const producerService = require('../services/producerService');
+const userService = require('../services/userService');
+const jobService = require('../services/jobService');
+
+const QUEUE_NAME = 'job:applications';
 
 const create = async (req, res, next) => {
     try {
@@ -9,6 +14,27 @@ const create = async (req, res, next) => {
             `applications:user:${application.user_id}`,
             `applications:job:${application.job_id}`,
         );
+
+        try {
+            const [user, job] = await Promise.all([
+                userService.getUserById(application.user_id),
+                jobService.getJobById(application.job_id),
+            ]);
+
+            const message = JSON.stringify({
+                targetEmail: user.email,
+                applicationId: application.id,
+                jobTitle: job.title,
+                companyName: job.company_name,
+                applicantName: user.name,
+                applicantEmail: user.email,
+                status: application.status,
+            });
+
+            await producerService.sendMessage(QUEUE_NAME, message);
+        } catch (queueErr) {
+            console.error('Gagal mengirim pesan ke RabbitMQ:', queueErr.message);
+        }
 
         return res.status(201).json({
             status: 'success',
