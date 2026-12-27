@@ -2,7 +2,10 @@ const jobService = require('../services/jobService');
 
 const create = async (req, res, next) => {
     try {
-        const id = await jobService.addJob(req.body);
+        const id = await jobService.addJob({
+            ...req.body,
+            user_id: req.user.id,
+        });
         return res.status(201).json({
             status: 'success',
             data: { id },

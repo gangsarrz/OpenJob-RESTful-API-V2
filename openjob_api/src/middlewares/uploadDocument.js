@@ -34,8 +34,7 @@ const upload = multer({
     storage,
     fileFilter,
     limits: {
-        // Sesuaikan angka ini dengan batas ukuran pasti di rubrik Kriteria 1
-        fileSize: 5 * 1024 * 1024, // placeholder: 5 MB
+        fileSize: 5 * 1024 * 1024, // 5 MB
     },
 });
 

@@ -1,15 +1,33 @@
 require('dotenv').config();
 const amqp = require('amqplib');
+const ApplicationService = require('./services/applicationService');
 const MailSender = require('./services/mailSender');
 const Listener = require('./listener');
 
 const QUEUE_NAME = 'job:applications';
 
-const init = async () => {
-    const mailSender = new MailSender();
-    const listener = new Listener(mailSender);
+const getRabbitMqUrl = () => {
+    if (process.env.RABBITMQ_HOST) {
+        const host = process.env.RABBITMQ_HOST;
+        const port = process.env.RABBITMQ_PORT || 5672;
+        const user = process.env.RABBITMQ_USER;
+        const password = process.env.RABBITMQ_PASSWORD;
 
-    const connection = await amqp.connect(process.env.RABBITMQ_SERVER || 'amqp://localhost');
+        if (user && password) {
+            return `amqp://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}:${port}`;
+        }
+        return `amqp://${host}:${port}`;
+    }
+
+    return process.env.RABBITMQ_SERVER || 'amqp://localhost';
+};
+
+const init = async () => {
+    const applicationService = new ApplicationService();
+    const mailSender = new MailSender();
+    const listener = new Listener(applicationService, mailSender);
+
+    const connection = await amqp.connect(getRabbitMqUrl());
     connection.on('error', (err) => {
         console.error('RabbitMQ Connection Error:', err.message);
     });

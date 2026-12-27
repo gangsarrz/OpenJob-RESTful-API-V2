@@ -3,6 +3,7 @@ const pool = require('../db');
 const NotFoundError = require('../exceptions/NotFoundError');
 
 const addJob = async ({
+    user_id = null,
     company_id,
     category_id,
     title,
@@ -20,14 +21,15 @@ const addJob = async ({
 
     const result = await pool.query(
         `INSERT INTO jobs (
-      id, company_id, category_id, title, description,
+      id, user_id, company_id, category_id, title, description,
       job_type, experience_level, location_type, location_city,
       salary_min, salary_max, is_salary_visible, status
     )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
     RETURNING id`,
         [
             id,
+            user_id,
             company_id,
             category_id,
             title,
@@ -139,33 +141,33 @@ const editJobById = async (
 ) => {
     const result = await pool.query(
         `UPDATE jobs
-     SET company_id = $1,
-         category_id = $2,
-         title = $3,
-         description = $4,
-         job_type = $5,
-         experience_level = $6,
-         location_type = $7,
+     SET company_id = COALESCE($1, company_id),
+         category_id = COALESCE($2, category_id),
+         title = COALESCE($3, title),
+         description = COALESCE($4, description),
+         job_type = COALESCE($5, job_type),
+         experience_level = COALESCE($6, experience_level),
+         location_type = COALESCE($7, location_type),
          location_city = COALESCE($8, location_city),
          salary_min = COALESCE($9, salary_min),
          salary_max = COALESCE($10, salary_max),
          is_salary_visible = COALESCE($11, is_salary_visible),
-         status = $12
+         status = COALESCE($12, status)
      WHERE id = $13
      RETURNING id`,
         [
-            company_id,
-            category_id,
-            title,
-            description,
-            job_type,
-            experience_level,
-            location_type,
+            company_id ?? null,
+            category_id ?? null,
+            title ?? null,
+            description ?? null,
+            job_type ?? null,
+            experience_level ?? null,
+            location_type ?? null,
             location_city ?? null,
             salary_min ?? null,
             salary_max ?? null,
             is_salary_visible ?? null,
-            status,
+            status ?? null,
             id,
         ],
     );

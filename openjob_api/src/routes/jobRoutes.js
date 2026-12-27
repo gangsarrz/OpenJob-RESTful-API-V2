@@ -3,7 +3,7 @@ const jobController = require('../controllers/jobController');
 const bookmarkController = require('../controllers/bookmarkController');
 const auth = require('../middlewares/auth');
 const validate = require('../middlewares/validate');
-const { jobSchema } = require('../validators/jobValidator');
+const { jobSchema, updateJobSchema } = require('../validators/jobValidator');
 
 const router = express.Router();
 
@@ -17,7 +17,7 @@ router.get('/:jobId/bookmark/:bookmarkId', auth, bookmarkController.getById);
 router.delete('/:jobId/bookmark', auth, bookmarkController.remove);
 
 router.get('/:id', jobController.getById);
-router.put('/:id', auth, validate(jobSchema), jobController.update);
+router.put('/:id', auth, validate(updateJobSchema), jobController.update);
 router.delete('/:id', auth, jobController.remove);
 
 module.exports = router;
