@@ -17,10 +17,15 @@ const addApplication = async ({ user_id, job_id, status = 'pending' }) => {
 
 const getApplications = async () => {
     const result = await pool.query(
-        `SELECT a.*, j.title AS job_title, c.name AS company_name
+        `SELECT a.id, a.user_id, a.job_id, a.status, a.created_at,
+            u.name AS user_name, u.email AS user_email,
+            j.title AS job_title, j.job_type, j.location_type, j.location_city,
+            c.name AS company_name, cat.name AS category_name
      FROM applications a
+     JOIN users u ON a.user_id = u.id
      JOIN jobs j ON a.job_id = j.id
      JOIN companies c ON j.company_id = c.id
+     JOIN categories cat ON j.category_id = cat.id
      ORDER BY a.created_at DESC`,
     );
 
@@ -46,7 +51,11 @@ const getApplicationById = async (id) => {
 
 const getApplicationsByUserId = async (userId) => {
     const result = await pool.query(
-        `SELECT a.*, j.title AS job_title, c.name AS company_name
+        `SELECT a.id, a.user_id, a.job_id, a.status, a.created_at,
+            a.created_at AS updated_at,
+            j.title AS job_title, j.description AS job_description,
+            j.job_type, j.experience_level, j.location_type, j.location_city,
+            j.salary_min, j.salary_max, c.name AS company_name
      FROM applications a
      JOIN jobs j ON a.job_id = j.id
      JOIN companies c ON j.company_id = c.id

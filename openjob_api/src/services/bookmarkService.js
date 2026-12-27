@@ -17,10 +17,15 @@ const addBookmark = async ({ userId, jobId }) => {
 
 const getBookmarksByUserId = async (userId) => {
     const result = await pool.query(
-        `SELECT b.*, j.title AS job_title, c.name AS company_name
+        `SELECT b.id, b.user_id, b.job_id, b.created_at,
+            j.company_id, j.category_id, j.title, j.description,
+            j.job_type, j.experience_level, j.location_type, j.location_city,
+            j.salary_min, j.salary_max, j.is_salary_visible, j.status,
+            c.name AS company_name, cat.name AS category_name
      FROM bookmarks b
      JOIN jobs j ON b.job_id = j.id
      JOIN companies c ON j.company_id = c.id
+     JOIN categories cat ON j.category_id = cat.id
      WHERE b.user_id = $1
      ORDER BY b.created_at DESC`,
         [userId],

@@ -25,7 +25,7 @@ const fileFilter = (_req, file, cb) => {
         return cb(null, true);
     }
 
-    const error = new Error('Format berkas tidak valid. Hanya file PDF yang diperbolehkan.');
+    const error = new Error('File is required. Only PDF files are allowed.');
     error.statusCode = 400;
     return cb(error, false);
 };

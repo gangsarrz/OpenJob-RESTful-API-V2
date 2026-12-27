@@ -65,7 +65,9 @@ const getJobs = async ({ title, companyName }) => {
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const result = await pool.query(
-        `SELECT j.*, c.name AS company_name, cat.name AS category_name
+        `SELECT j.id, j.title, j.job_type, j.experience_level, j.location_type,
+            j.location_city, j.salary_min, j.salary_max, j.is_salary_visible,
+            j.status, j.created_at, c.name AS company_name, cat.name AS category_name
      FROM jobs j
      JOIN companies c ON j.company_id = c.id
      JOIN categories cat ON j.category_id = cat.id

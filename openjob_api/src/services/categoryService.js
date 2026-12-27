@@ -15,7 +15,7 @@ const addCategory = async ({ name }) => {
 
 const getCategories = async () => {
     const result = await pool.query(
-        'SELECT id, name, created_at FROM categories ORDER BY created_at DESC',
+        'SELECT id, name, created_at, created_at AS updated_at FROM categories ORDER BY created_at DESC',
     );
 
     return result.rows;
